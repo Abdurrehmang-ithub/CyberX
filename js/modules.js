@@ -29,8 +29,9 @@ function renderLMSDashboard() {
       : `${stats.completedCount} / ${stats.totalModules} Modules Completed (${stats.overallPct}%)`;
   }
 
+  const icons = ["fa-shield-halved", "fa-key", "fa-triangle-exclamation", "fa-network-wired", "fa-lock", "fa-globe", "fa-user-shield"];
   grid.innerHTML = [1, 2, 3, 4, 5, 6, 7]
-    .map((num) => {
+    .map((num, idx) => {
       const mod = window.CYBERX_MODULES[num];
       const unlocked = state.unlockedModules.includes(num);
       const passed = state.passedModules.includes(num);
@@ -42,31 +43,22 @@ function renderLMSDashboard() {
         ? `<span class="badge">🔓 Unlocked</span>`
         : `<span class="badge" style="color:var(--accent-rose); border-color:var(--accent-rose);">🔒 Locked</span>`;
 
-      const quizStatus = bestScore !== undefined ? `Best Quiz Score: ${bestScore}%` : "Quiz: Not attempted";
-
       return `
-      <div class="lms-module-card ${unlocked ? "" : "locked"}">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
-            <span class="section-tag" style="margin:0;">Module 0${mod.num}</span>
-            ${statusBadge}
+      <div class="htb-card ${unlocked ? "" : "locked"}" style="opacity:${unlocked ? "1" : "0.65"};" onclick="${unlocked ? `window.location.href='${mod.file}'` : `alert('Pass Module 0${num - 1} Quiz with 60%+ to unlock!')`}">
+        <div class="htb-card-banner"><i class="fa-solid ${icons[idx]}"></i></div>
+        <div class="htb-card-body">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+              <div class="htb-tags" style="margin-bottom:0;"><span>● MODULE 0${mod.num}</span><span>• ${mod.difficulty.toUpperCase()}</span></div>
+              ${statusBadge}
+            </div>
+            <div style="font-weight:700; font-size:1.05rem; color:var(--text-white); margin-bottom:0.4rem;">${mod.title}</div>
+            <p class="card-text" style="font-size:0.84rem;">${mod.description}</p>
           </div>
-          <h3 style="font-size:1.2rem; margin-bottom:0.45rem;">${mod.title}</h3>
-          <p class="card-text" style="margin-bottom:0.85rem;">${mod.description}</p>
-          <div class="lms-meta-row">
-            <span><i class="fa-solid fa-signal"></i> ${mod.difficulty}</span>
-            <span>•</span>
-            <span><i class="fa-regular fa-clock"></i> ${mod.time}</span>
-            <span>•</span>
-            <span>${quizStatus}</span>
+          <div class="htb-meta">
+            <span><i class="fa-regular fa-clock"></i> ${mod.time} • 10 MCQs</span>
+            <span style="color:var(--electric-cyan); font-weight:600;">${unlocked ? "Start →" : "🔒"}</span>
           </div>
-        </div>
-        <div style="margin-top:1rem;">
-          ${
-            unlocked
-              ? `<a href="${mod.file}" class="btn btn-primary" style="width:100%; justify-content:center;">Start Learning →</a>`
-              : `<button class="btn btn-outline" style="width:100%; justify-content:center; opacity:0.6; cursor:not-allowed;" onclick="alert('Pass Module 0${num - 1} Quiz with 60%+ to unlock!')">🔒 Locked (Pass Module 0${num - 1})</button>`
-          }
         </div>
       </div>`;
     })
